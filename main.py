@@ -20,3 +20,8 @@ def add_task(task: TaskCreate):
 @app.get('/tasks/{task_id}')
 def get_task(task_id: int):
     return task_dict[task_id]
+
+@app.put('/tasks/{task_id}')
+def update_task(task_id: int, task: TaskCreate):
+    task_dict[task_id] = task.model_dump()
+    return {'tasks': task.model_dump(), 'message': 'Task updated'}
