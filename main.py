@@ -16,3 +16,7 @@ def add_task(task: TaskCreate):
     task_dict[current_id] = task.model_dump()
     current_id += 1
     return {'tasks': task.model_dump(), 'message': 'Task added'}
+
+@app.get('/tasks/{task_id}')
+def get_task(task_id: int):
+    return task_dict[task_id]
