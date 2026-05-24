@@ -25,3 +25,8 @@ def get_task(task_id: int):
 def update_task(task_id: int, task: TaskCreate):
     task_dict[task_id] = task.model_dump()
     return {'tasks': task.model_dump(), 'message': 'Task updated'}
+
+@app.delete('/tasks/{task_id}')
+def delete_task(task_id: int):
+    task_dict.pop(task_id)
+    return {'tasks': task_dict, 'message': 'Task deleted'}
