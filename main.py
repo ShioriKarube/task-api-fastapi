@@ -4,8 +4,15 @@ from schemas import TaskCreate, TaskResponse
 app = FastAPI()
 
 task_dict: dict[int, dict] = {}
+current_id: int = 0
 
-
-@app.get("/tasks")
+@app.get('/tasks')
 def get_tasks():
     return task_dict
+
+@app.post('/tasks')
+def add_task(task: TaskCreate):
+    global current_id
+    task_dict[current_id] = task.model_dump()
+    current_id += 1
+    return {'tasks': task.model_dump(), 'message': 'Task added'}
