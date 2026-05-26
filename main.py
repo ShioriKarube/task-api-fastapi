@@ -10,7 +10,7 @@ current_id: int = 0
 def get_tasks():
     return task_dict
 
-@app.post('/tasks')
+@app.post('/tasks', status_code=201)
 def add_task(task: TaskCreate):
     global current_id
     task_dict[current_id] = task.model_dump()
