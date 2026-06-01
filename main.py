@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from schemas import TaskCreate, TaskResponse
 
 app = FastAPI()
@@ -19,14 +19,20 @@ def add_task(task: TaskCreate):
 
 @app.get('/tasks/{task_id}')
 def get_task(task_id: int):
+    if task_id not in task_dict:
+        raise HTTPException(status_code=404, detail='Task not found')
     return task_dict[task_id]
 
 @app.put('/tasks/{task_id}')
 def update_task(task_id: int, task: TaskCreate):
+    if task_id not in task_dict:
+        raise HTTPException(status_code=404, detail='Task not found')
     task_dict[task_id] = task.model_dump()
     return {'tasks': task.model_dump(), 'message': 'Task updated'}
 
 @app.delete('/tasks/{task_id}')
 def delete_task(task_id: int):
+    if task_id not in task_dict:
+        raise HTTPException(status_code=404, detail='Task not found')
     task_dict.pop(task_id)
     return {'tasks': task_dict, 'message': 'Task deleted'}
