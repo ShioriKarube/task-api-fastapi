@@ -21,7 +21,7 @@ def test_create_task(client):
     response = client.post('/tasks', json=payload)
     assert response.status_code == 201
 
-def test_create_task_nobody(client):
+def test_create_task_no_body(client):
     response = client.post('/tasks')
     assert response.status_code == 400
 
