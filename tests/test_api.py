@@ -23,14 +23,14 @@ def test_create_task(client):
 
 def test_create_task_no_body(client):
     response = client.post('/tasks')
-    assert response.status_code == 400
+    assert response.status_code == 422
 
 def test_create_no_title(client):
     payload = {
         'status': 'Buy groceries'
     }
     response = client.post('/tasks', json=payload)
-    assert response.status_code == 400
+    assert response.status_code == 422
 
 def test_get_all_task(client):
     payload = {
@@ -83,7 +83,7 @@ def test_update_task_no_body(client):
     }
     client.post('/tasks', json=payload)
     response = client.put('/tasks/0')
-    assert response.status_code == 400
+    assert response.status_code == 422
 
 def test_delete_task(client):
     payload = {
