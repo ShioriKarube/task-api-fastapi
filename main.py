@@ -1,7 +1,14 @@
 from fastapi import FastAPI, HTTPException
 from schemas import TaskCreate, TaskResponse
+from contextlib import asynccontextmanager
+from database import init_db
 
-app = FastAPI()
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    await init_db()
+    yield
+
+app = FastAPI(lifespan=lifespan)
 
 task_dict: dict[int, dict] = {}
 current_id: int = 0
