@@ -1,7 +1,9 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Depends
 from schemas import TaskCreate, TaskResponse
 from contextlib import asynccontextmanager
-from database import init_db
+from database import init_db, get_db
+from sqlalchemy import select
+from models import Task
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -14,8 +16,10 @@ task_dict: dict[int, dict] = {}
 current_id: int = 0
 
 @app.get('/tasks')
-def get_tasks():
-    return task_dict
+async def get_tasks(db = Depends(get_db)):
+    result = await db.execute(select(Task))
+    tasks = result.scalars().all()
+    return tasks
 
 @app.post('/tasks', status_code=201)
 def add_task(task: TaskCreate):

@@ -24,7 +24,7 @@ async def init_db():
 
 async def get_db():
     """Yield an async database session for dependency injection."""
-    async with async_session as session:
+    async with async_session() as session:
         try:
             yield session
         finally:
