@@ -22,11 +22,12 @@ async def get_tasks(db = Depends(get_db)):
     return tasks
 
 @app.post('/tasks', status_code=201)
-def add_task(task: TaskCreate):
-    global current_id
-    task_dict[current_id] = task.model_dump()
-    current_id += 1
-    return {'tasks': task.model_dump(), 'message': 'Task added'}
+async def add_task(task: TaskCreate, db = Depends(get_db)):
+    new_task = Task(**task.model_dump())
+    db.add(new_task)
+    await db.commit()
+    await db.refresh(new_task)
+    return {'tasks': new_task, 'message': 'Task added'}
 
 @app.get('/tasks/{task_id}')
 def get_task(task_id: int):
