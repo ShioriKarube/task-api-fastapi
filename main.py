@@ -30,10 +30,11 @@ async def add_task(task: TaskCreate, db = Depends(get_db)):
     return {'tasks': new_task, 'message': 'Task added'}
 
 @app.get('/tasks/{task_id}')
-def get_task(task_id: int):
-    if task_id not in task_dict:
+async def get_task(task_id: int, db = Depends(get_db)):
+    task = await db.get(Task, task_id)
+    if task is None:
         raise HTTPException(status_code=404, detail='Task not found')
-    return task_dict[task_id]
+    return task
 
 @app.put('/tasks/{task_id}')
 def update_task(task_id: int, task: TaskCreate):
