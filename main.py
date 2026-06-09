@@ -12,9 +12,6 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 
-task_dict: dict[int, dict] = {}
-current_id: int = 0
-
 @app.get('/tasks')
 async def get_tasks(db = Depends(get_db)):
     result = await db.execute(select(Task))
