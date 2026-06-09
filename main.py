@@ -49,8 +49,10 @@ async def update_task(task_id: int, task_data: TaskCreate, db = Depends(get_db))
     return {'tasks': existing_task, 'message': 'Task updated'}
 
 @app.delete('/tasks/{task_id}')
-def delete_task(task_id: int):
-    if task_id not in task_dict:
+async def delete_task(task_id: int, db = Depends(get_db)):
+    task = await db.get(Task, task_id)
+    if task is None:
         raise HTTPException(status_code=404, detail='Task not found')
-    task_dict.pop(task_id)
-    return {'tasks': task_dict, 'message': 'Task deleted'}
+    await db.delete(task)
+    await db.commit()
+    return {'tasks': task, 'message': 'Task deleted'}
