@@ -1,100 +1,109 @@
 import pytest
-from fastapi.testclient import TestClient
-import main as main_module
-from main import app, task_dict
+from main import app
 
-@pytest.fixture
-def client():
-    return TestClient(app)
-
-@pytest.fixture(autouse=True)
-def reset():
-    task_dict.clear()
-    main_module.current_id = 0
-    yield
-    task_dict.clear()
-
-def test_create_task(client):
+async def test_create_task(client):
     payload = {
-        'title': 'Buy groceries'
+        'title': 'Buy groceries',
+        'description': None,
+        'done': False
     }
-    response = client.post('/tasks', json=payload)
+    response = await client.post('/tasks', json=payload)
     assert response.status_code == 201
 
-def test_create_task_no_body(client):
-    response = client.post('/tasks')
+async def test_create_task_no_body(client):
+    response = await client.post('/tasks')
     assert response.status_code == 422
 
-def test_create_no_title(client):
+async def test_create_no_title(client):
     payload = {
-        'status': 'Buy groceries'
+        'status': 'Buy groceries',
+        'description': None,
+        'done': False
     }
-    response = client.post('/tasks', json=payload)
+    response = await client.post('/tasks', json=payload)
     assert response.status_code == 422
 
-def test_get_all_task(client):
+async def test_get_all_task(client):
     payload = {
-        'title': 'Buy groceries'
+        'title': 'Buy groceries',
+        'description': None,
+        'done': False
     }
-    client.post('/tasks', json=payload)
-    response = client.get('/tasks')
+    create_response = await client.post('/tasks', json=payload)
+    response = await client.get('/tasks')
     assert response.status_code == 200
     data = response.json()
-    assert '0' in data
+    assert len(data) == 1
 
-def test_get_task_by_id(client):
+async def test_get_task_by_id(client):
     payload = {
-        'title': 'Buy groceries'
+        'title': 'Buy groceries',
+        'description': None,
+        'done': False
     }
-    client.post('/tasks', json=payload)
-    response = client.get('/tasks/0')
+    create_response = await client.post('/tasks', json=payload)
+    task_id = create_response.json()['tasks']['id']
+    response = await client.get(f'/tasks/{task_id}')
     assert response.status_code == 200
     data = response.json()
     assert 'title' in data
 
-def test_get_task_by_id_not_found(client):
-    response = client.get('/tasks/999')
+async def test_get_task_by_id_not_found(client):
+    response = await client.get('/tasks/999')
     assert response.status_code == 404
 
-def test_update_task(client):
+async def test_update_task(client):
     payload = {
-        'title': 'Buy groceries'
+        'title': 'Buy groceries',
+        'description': None,
+        'done': False
     }
-    client.post('/tasks', json=payload)
+    create_response = await client.post('/tasks', json=payload)
+    task_id = create_response.json()['tasks']['id']
 
     update_payload = {
-        'title': 'Clean the house'
+        'title': 'Clean the house',
+        'description': None,
+        'done': False
     }
-    response = client.put('/tasks/0', json=update_payload)
+    response = await client.put(f'/tasks/{task_id}', json=update_payload)
     assert response.status_code == 200
     data = response.json()
     assert 'message' in data
 
-def test_update_task_not_found(client):
+async def test_update_task_not_found(client):
     payload = {
-        'title': 'Test'
+        'title': 'Test',
+        'description': None,
+        'done': False
     }
-    response = client.put('/tasks/999', json=payload)
+    response = await client.put('/tasks/999', json=payload)
     assert response.status_code == 404
 
-def test_update_task_no_body(client):
+async def test_update_task_no_body(client):
     payload = {
-        'title': 'Buy groceries'
+        'title': 'Buy groceries',
+        'description': None,
+        'done': False
     }
-    client.post('/tasks', json=payload)
-    response = client.put('/tasks/0')
+    create_response = await client.post('/tasks', json=payload)
+    task_id = create_response.json()['tasks']['id']
+    response = await client.put(f'/tasks/{task_id}')
     assert response.status_code == 422
 
-def test_delete_task(client):
+async def test_delete_task(client):
     payload = {
-        'title': 'Buy groceries'
+        'title': 'Buy groceries',
+        'description': None,
+        'done': False
     }
-    client.post('/tasks', json=payload)
-    response = client.delete('/tasks/0')
+    create_response = await client.post('/tasks', json=payload)
+    task_id = create_response.json()['tasks']['id']
+    response = await client.delete(f'/tasks/{task_id}')
     assert response.status_code == 200
     data = response.json()
     assert 'message' in data
 
-def test_delete_task_not_found(client):
-    response = client.delete('/tasks/999')
+async def test_delete_task_not_found(client):
+    response = await client.delete('/tasks/999')
     assert response.status_code == 404
