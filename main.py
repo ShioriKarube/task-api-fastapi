@@ -24,7 +24,7 @@ async def add_task(task: TaskCreate, db = Depends(get_db)):
     db.add(new_task)
     await db.commit()
     await db.refresh(new_task)
-    return {'tasks': new_task, 'message': 'Task added'}
+    return new_task
 
 @app.get('/tasks/{task_id}')
 async def get_task(task_id: int, db = Depends(get_db)):
@@ -43,7 +43,7 @@ async def update_task(task_id: int, task_data: TaskCreate, db = Depends(get_db))
     existing_task.done = task_data.done
     await db.commit()
     await db.refresh(existing_task)
-    return {'tasks': existing_task, 'message': 'Task updated'}
+    return existing_task
 
 @app.delete('/tasks/{task_id}')
 async def delete_task(task_id: int, db = Depends(get_db)):
@@ -52,4 +52,4 @@ async def delete_task(task_id: int, db = Depends(get_db)):
         raise HTTPException(status_code=404, detail='Task not found')
     await db.delete(task)
     await db.commit()
-    return {'tasks': task, 'message': 'Task deleted'}
+    return {'message': 'Task deleted'}
