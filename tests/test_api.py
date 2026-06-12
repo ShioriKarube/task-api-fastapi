@@ -1,4 +1,3 @@
-import pytest
 from main import app
 
 async def test_create_task(client):
