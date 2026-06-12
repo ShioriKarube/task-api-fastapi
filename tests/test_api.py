@@ -42,7 +42,7 @@ async def test_get_task_by_id(client):
         'done': False
     }
     create_response = await client.post('/tasks', json=payload)
-    task_id = create_response.json()['tasks']['id']
+    task_id = create_response.json()['id']
     response = await client.get(f'/tasks/{task_id}')
     assert response.status_code == 200
     data = response.json()
@@ -59,7 +59,7 @@ async def test_update_task(client):
         'done': False
     }
     create_response = await client.post('/tasks', json=payload)
-    task_id = create_response.json()['tasks']['id']
+    task_id = create_response.json()['id']
 
     update_payload = {
         'title': 'Clean the house',
@@ -69,7 +69,7 @@ async def test_update_task(client):
     response = await client.put(f'/tasks/{task_id}', json=update_payload)
     assert response.status_code == 200
     data = response.json()
-    assert 'message' in data
+    assert 'title' in data
 
 async def test_update_task_not_found(client):
     payload = {
@@ -87,7 +87,7 @@ async def test_update_task_no_body(client):
         'done': False
     }
     create_response = await client.post('/tasks', json=payload)
-    task_id = create_response.json()['tasks']['id']
+    task_id = create_response.json()['id']
     response = await client.put(f'/tasks/{task_id}')
     assert response.status_code == 422
 
@@ -98,7 +98,7 @@ async def test_delete_task(client):
         'done': False
     }
     create_response = await client.post('/tasks', json=payload)
-    task_id = create_response.json()['tasks']['id']
+    task_id = create_response.json()['id']
     response = await client.delete(f'/tasks/{task_id}')
     assert response.status_code == 200
     data = response.json()
