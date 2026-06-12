@@ -8,6 +8,6 @@ class Task(Base):
     __tablename__ = "tasks"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    title: Mapped[String] = mapped_column(String(100), nullable=False)
-    description: Mapped[String| None] = mapped_column(String(1000))
+    title: Mapped[str] = mapped_column(String(100), nullable=False)
+    description: Mapped[str| None] = mapped_column(String(1000))
     done: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
