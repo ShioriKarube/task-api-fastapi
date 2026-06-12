@@ -12,13 +12,13 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 
-@app.get('/tasks')
+@app.get('/tasks', response_model=list[TaskResponse])
 async def get_tasks(db = Depends(get_db)):
     result = await db.execute(select(Task))
     tasks = result.scalars().all()
     return tasks
 
-@app.post('/tasks', status_code=201)
+@app.post('/tasks', status_code=201, response_model=TaskResponse)
 async def add_task(task: TaskCreate, db = Depends(get_db)):
     new_task = Task(**task.model_dump())
     db.add(new_task)
@@ -26,14 +26,14 @@ async def add_task(task: TaskCreate, db = Depends(get_db)):
     await db.refresh(new_task)
     return new_task
 
-@app.get('/tasks/{task_id}')
+@app.get('/tasks/{task_id}', response_model=TaskResponse)
 async def get_task(task_id: int, db = Depends(get_db)):
     task = await db.get(Task, task_id)
     if task is None:
         raise HTTPException(status_code=404, detail='Task not found')
     return task
 
-@app.put('/tasks/{task_id}')
+@app.put('/tasks/{task_id}', response_model=TaskResponse)
 async def update_task(task_id: int, task_data: TaskCreate, db = Depends(get_db)):
     existing_task = await db.get(Task, task_id)
     if existing_task is None:
