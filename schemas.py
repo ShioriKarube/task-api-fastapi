@@ -10,3 +10,4 @@ class TaskResponse(BaseModel):
     title: str
     description: str| None
     done: bool
+    user_id: int

@@ -20,7 +20,9 @@ async def get_tasks(db = Depends(get_db)):
 
 @app.post('/tasks', status_code=201, response_model=TaskResponse)
 async def add_task(task: TaskCreate, db = Depends(get_db)):
-    new_task = Task(**task.model_dump())
+    data = task.model_dump()
+    data['user_id'] = 1
+    new_task = Task(**data)
     db.add(new_task)
     await db.commit()
     await db.refresh(new_task)

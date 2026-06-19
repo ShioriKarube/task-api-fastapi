@@ -4,7 +4,7 @@ from httpx import AsyncClient, ASGITransport
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
 from main import app
 from database import get_db
-from models import Base
+from models import Base, User
 
 TEST_DATABASE_URL = "postgresql+asyncpg://postgres:postgres123@localhost:5432/fastapi_tasks_test"
 
@@ -19,6 +19,11 @@ async def setup_db():
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
 
+    async with test_async_session() as session:
+        user = User(email="test123@example.com", hashed_password="hashed_password12345")
+        session.add(user)
+        await session.commit()
+
     async def override_get_db():
         async with test_async_session() as session:
             try:
@@ -28,7 +33,7 @@ async def setup_db():
 
     app.dependency_overrides[get_db] = override_get_db
 
-    yield
+    yield user.id
 
     app.dependency_overrides.clear()
     async with engine.begin() as conn:
