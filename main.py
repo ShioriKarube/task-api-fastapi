@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from database import init_db, get_db
 from sqlalchemy import select
 from models import Task
+from auth import router as auth_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -11,6 +12,7 @@ async def lifespan(app: FastAPI):
     yield
 
 app = FastAPI(lifespan=lifespan)
+app.include_router(auth_router)
 
 @app.get('/tasks', response_model=list[TaskResponse])
 async def get_tasks(db = Depends(get_db)):
