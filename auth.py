@@ -2,8 +2,8 @@ from fastapi import APIRouter, HTTPException, Depends
 from database import get_db
 from sqlalchemy import select
 from models import User
-from schemas import UserRegister
-from auth_utils import hash_pwd
+from schemas import UserRegister, UserLogin
+from auth_utils import hash_pwd, verify_pwd, create_access_token
 
 router = APIRouter(prefix="/auth")
 
@@ -25,5 +25,15 @@ async def register(data: UserRegister, db=Depends(get_db)):
 
 
 @router.post('/login')
-async def login():
-    pass
+async def login(data: UserLogin, db=Depends(get_db)):
+    result = await db.execute(select(User).where(User.email == data.email))
+    existing_user = result.scalar_one_or_none()
+
+    if existing_user is None:
+        raise HTTPException(status_code=401, detail={'message': 'Invalid email or password'})
+
+    verified_pwd = verify_pwd(data.password, existing_user.hashed_password)
+    if not verified_pwd:
+        raise HTTPException(status_code=401, detail={'message': 'Invalid email or password'})
+
+    return create_access_token(user_id=existing_user.id)
