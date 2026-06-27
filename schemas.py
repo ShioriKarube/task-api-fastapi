@@ -11,3 +11,7 @@ class TaskResponse(BaseModel):
     description: str| None
     done: bool
     user_id: int
+
+class UserRegister(BaseModel):
+    email: str
+    password: str
