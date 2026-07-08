@@ -3,7 +3,8 @@ from database import get_db
 from sqlalchemy import select
 from models import User
 from schemas import UserRegister, UserLogin
-from auth_utils import hash_pwd, verify_pwd, create_access_token
+from auth_utils import hash_pwd, verify_pwd, create_access_token, decode_access_token
+from fastapi.security import HTTPBearer
 
 router = APIRouter(prefix="/auth")
 
@@ -37,3 +38,19 @@ async def login(data: UserLogin, db=Depends(get_db)):
         raise HTTPException(status_code=401, detail={'message': 'Invalid email or password'})
 
     return create_access_token(user_id=existing_user.id)
+
+security = HTTPBearer()
+
+async def get_current_user(credentials=Depends(security), db=Depends(get_db)):
+    token = credentials.credentials
+    user_id = decode_access_token(token)
+
+    if user_id is None:
+        raise HTTPException(status_code=401, detail="Invalid token")
+
+    user = await db.get(User, int(user_id))
+
+    if user is None:
+        raise HTTPException(status_code=401, detail="Invalid token")
+
+    return user

@@ -1,7 +1,7 @@
 from passlib.context import CryptContext
 from datetime import datetime, timezone, timedelta
 from config import settings
-from jose import jwt
+from jose import jwt, JWTError
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
@@ -21,3 +21,11 @@ def create_access_token(user_id: int):
     }
 
     return jwt.encode(payload, settings.SECRET_KEY, algorithm="HS256")
+
+def decode_access_token(token: str):
+    try:
+        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=["HS256"])
+        user_id = payload.get("sub")
+        return user_id
+    except JWTError:
+        return None
