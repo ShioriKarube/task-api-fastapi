@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from database import init_db, get_db
 from sqlalchemy import select
 from models import Task
-from auth import router as auth_router
+from auth import router as auth_router, get_current_user
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -15,13 +15,13 @@ app = FastAPI(lifespan=lifespan)
 app.include_router(auth_router)
 
 @app.get('/tasks', response_model=list[TaskResponse])
-async def get_tasks(db = Depends(get_db)):
+async def get_tasks(current_user = Depends(get_current_user), db = Depends(get_db)):
     result = await db.execute(select(Task))
     tasks = result.scalars().all()
     return tasks
 
 @app.post('/tasks', status_code=201, response_model=TaskResponse)
-async def add_task(task: TaskCreate, db = Depends(get_db)):
+async def add_task(task: TaskCreate, current_user = Depends(get_current_user), db = Depends(get_db)):
     data = task.model_dump()
     data['user_id'] = 1
     new_task = Task(**data)
@@ -31,14 +31,14 @@ async def add_task(task: TaskCreate, db = Depends(get_db)):
     return new_task
 
 @app.get('/tasks/{task_id}', response_model=TaskResponse)
-async def get_task(task_id: int, db = Depends(get_db)):
+async def get_task(task_id: int, current_user = Depends(get_current_user), db = Depends(get_db)):
     task = await db.get(Task, task_id)
     if task is None:
         raise HTTPException(status_code=404, detail='Task not found')
     return task
 
 @app.put('/tasks/{task_id}', response_model=TaskResponse)
-async def update_task(task_id: int, task_data: TaskCreate, db = Depends(get_db)):
+async def update_task(task_id: int, task_data: TaskCreate, current_user = Depends(get_current_user), db = Depends(get_db)):
     existing_task = await db.get(Task, task_id)
     if existing_task is None:
         raise HTTPException(status_code=404, detail='Task not found')
@@ -50,7 +50,7 @@ async def update_task(task_id: int, task_data: TaskCreate, db = Depends(get_db))
     return existing_task
 
 @app.delete('/tasks/{task_id}')
-async def delete_task(task_id: int, db = Depends(get_db)):
+async def delete_task(task_id: int, current_user = Depends(get_current_user), db = Depends(get_db)):
     task = await db.get(Task, task_id)
     if task is None:
         raise HTTPException(status_code=404, detail='Task not found')
