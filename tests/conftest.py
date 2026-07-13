@@ -5,6 +5,7 @@ from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
 from main import app
 from database import get_db
 from models import Base, User
+from auth_utils import create_access_token
 
 TEST_DATABASE_URL = "postgresql+asyncpg://postgres:postgres123@localhost:5432/fastapi_tasks_test"
 
@@ -33,7 +34,7 @@ async def setup_db():
 
     app.dependency_overrides[get_db] = override_get_db
 
-    yield user.id
+    yield create_access_token(user.id)
 
     app.dependency_overrides.clear()
     async with engine.begin() as conn:
