@@ -172,6 +172,28 @@ async def test_delete_task_not_found(client, setup_db):
         )
     assert response.status_code == 404
 
+async def test_create_task_unauthorized(client):
+    payload = {
+        'title': 'Buy groceries',
+        'description': None,
+        'done': False
+    }
+    response = await client.post('/tasks', json=payload)
+    assert response.status_code == 401
+
 async def test_get_task_unauthorized(client):
-    response = await client.get('/tasks/999')
+    response = await client.get('/tasks')
+    assert response.status_code == 401
+
+async def test_update_task_unauthorized(client):
+    payload = {
+        'title': 'Test',
+        'description': None,
+        'done': False
+    }
+    response = await client.put('/tasks/1', json=payload)
+    assert response.status_code == 401
+
+async def test_delete_task_unauthorized(client):
+    response = await client.delete('/tasks/1')
     assert response.status_code == 401

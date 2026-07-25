@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
 from main import app
 from database import get_db
 from models import Base, User
-from auth_utils import create_access_token
+from auth_utils import create_access_token, hash_pwd
 
 TEST_DATABASE_URL = "postgresql+asyncpg://postgres:postgres123@localhost:5432/fastapi_tasks_test"
 
@@ -21,7 +21,7 @@ async def setup_db():
         await conn.run_sync(Base.metadata.create_all)
 
     async with test_async_session() as session:
-        user = User(email="test123@example.com", hashed_password="hashed_password12345")
+        user = User(email="test123@example.com", hashed_password=hash_pwd("testpwd_123"))
         session.add(user)
         await session.commit()
 

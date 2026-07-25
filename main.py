@@ -16,14 +16,14 @@ app.include_router(auth_router)
 
 @app.get('/tasks', response_model=list[TaskResponse])
 async def get_tasks(current_user = Depends(get_current_user), db = Depends(get_db)):
-    result = await db.execute(select(Task))
+    result = await db.execute(select(Task).where(Task.user_id == current_user.id))
     tasks = result.scalars().all()
     return tasks
 
 @app.post('/tasks', status_code=201, response_model=TaskResponse)
 async def add_task(task: TaskCreate, current_user = Depends(get_current_user), db = Depends(get_db)):
     data = task.model_dump()
-    data['user_id'] = 1
+    data['user_id'] = current_user.id
     new_task = Task(**data)
     db.add(new_task)
     await db.commit()
@@ -33,14 +33,14 @@ async def add_task(task: TaskCreate, current_user = Depends(get_current_user), d
 @app.get('/tasks/{task_id}', response_model=TaskResponse)
 async def get_task(task_id: int, current_user = Depends(get_current_user), db = Depends(get_db)):
     task = await db.get(Task, task_id)
-    if task is None:
+    if task is None or task.user_id != current_user.id:
         raise HTTPException(status_code=404, detail='Task not found')
     return task
 
 @app.put('/tasks/{task_id}', response_model=TaskResponse)
 async def update_task(task_id: int, task_data: TaskCreate, current_user = Depends(get_current_user), db = Depends(get_db)):
     existing_task = await db.get(Task, task_id)
-    if existing_task is None:
+    if existing_task is None or existing_task.user_id != current_user.id:
         raise HTTPException(status_code=404, detail='Task not found')
     existing_task.title = task_data.title
     existing_task.description = task_data.description
@@ -52,7 +52,7 @@ async def update_task(task_id: int, task_data: TaskCreate, current_user = Depend
 @app.delete('/tasks/{task_id}')
 async def delete_task(task_id: int, current_user = Depends(get_current_user), db = Depends(get_db)):
     task = await db.get(Task, task_id)
-    if task is None:
+    if task is None or task.user_id != current_user.id:
         raise HTTPException(status_code=404, detail='Task not found')
     await db.delete(task)
     await db.commit()
