@@ -1,0 +1,1 @@
+CREATE DATABASE fastapi_tasks_test;
