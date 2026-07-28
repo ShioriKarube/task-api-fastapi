@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException, Depends
 from database import get_db
 from sqlalchemy import select
 from models import User
-from schemas import UserRegister, UserLogin
+from schemas import UserRegister, UserLogin, TokenResponse
 from auth_utils import hash_pwd, verify_pwd, create_access_token, decode_access_token
 from fastapi.security import HTTPBearer
 
@@ -32,7 +32,7 @@ async def register(data: UserRegister, db=Depends(get_db)):
     return {'message': 'Register completed'}
 
 
-@router.post('/login')
+@router.post('/login', response_model=TokenResponse)
 async def login(data: UserLogin, db=Depends(get_db)):
     result = await db.execute(select(User).where(User.email == data.email))
     existing_user = result.scalar_one_or_none()
@@ -44,7 +44,10 @@ async def login(data: UserLogin, db=Depends(get_db)):
     if not verified_pwd:
         raise HTTPException(status_code=401, detail={'message': 'Invalid email or password'})
 
-    return create_access_token(user_id=existing_user.id)
+    return {
+        "access_token": create_access_token(user_id=existing_user.id),
+        "token_type": "bearer"
+    }
 
 security = HTTPBearer()
 
