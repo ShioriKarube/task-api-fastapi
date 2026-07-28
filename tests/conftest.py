@@ -6,8 +6,9 @@ from main import app
 from database import get_db
 from models import Base, User
 from auth_utils import create_access_token, hash_pwd
+from config import settings
 
-TEST_DATABASE_URL = "postgresql+asyncpg://postgres:postgres123@localhost:5432/fastapi_tasks_test"
+TEST_DATABASE_URL = settings.DATABASE_URL.replace("fastapi_tasks", "fastapi_tasks_test")
 
 @pytest_asyncio.fixture(scope="function", autouse=True)
 async def setup_db():
