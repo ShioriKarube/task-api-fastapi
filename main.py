@@ -16,12 +16,14 @@ app.include_router(auth_router)
 
 @app.get('/tasks', response_model=list[TaskResponse])
 async def get_tasks(current_user = Depends(get_current_user), db = Depends(get_db)):
+    """List all tasks belonging to the current user."""
     result = await db.execute(select(Task).where(Task.user_id == current_user.id))
     tasks = result.scalars().all()
     return tasks
 
 @app.post('/tasks', status_code=201, response_model=TaskResponse)
 async def add_task(task: TaskCreate, current_user = Depends(get_current_user), db = Depends(get_db)):
+    """Create a new task owned by the current user."""
     data = task.model_dump()
     data['user_id'] = current_user.id
     new_task = Task(**data)
@@ -32,6 +34,12 @@ async def add_task(task: TaskCreate, current_user = Depends(get_current_user), d
 
 @app.get('/tasks/{task_id}', response_model=TaskResponse)
 async def get_task(task_id: int, current_user = Depends(get_current_user), db = Depends(get_db)):
+    """
+    Retrieve a single task by id.
+
+    Returns 404 if the task doesn't exist or belongs to another user, so ownership can't be
+    inferred from the response.
+    """
     task = await db.get(Task, task_id)
     if task is None or task.user_id != current_user.id:
         raise HTTPException(status_code=404, detail='Task not found')
@@ -39,6 +47,11 @@ async def get_task(task_id: int, current_user = Depends(get_current_user), db = 
 
 @app.put('/tasks/{task_id}', response_model=TaskResponse)
 async def update_task(task_id: int, task_data: TaskCreate, current_user = Depends(get_current_user), db = Depends(get_db)):
+    """
+    Update a task by id.
+
+    Returns 404 if the task doesn't exist or belongs to another user.
+    """
     existing_task = await db.get(Task, task_id)
     if existing_task is None or existing_task.user_id != current_user.id:
         raise HTTPException(status_code=404, detail='Task not found')
@@ -51,6 +64,11 @@ async def update_task(task_id: int, task_data: TaskCreate, current_user = Depend
 
 @app.delete('/tasks/{task_id}')
 async def delete_task(task_id: int, current_user = Depends(get_current_user), db = Depends(get_db)):
+    """
+    Delete a task by id.
+
+    Returns 404 if the task doesn't exist or belongs to another user.
+    """
     task = await db.get(Task, task_id)
     if task is None or task.user_id != current_user.id:
         raise HTTPException(status_code=404, detail='Task not found')
