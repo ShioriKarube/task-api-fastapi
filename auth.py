@@ -10,6 +10,13 @@ router = APIRouter(prefix="/auth")
 
 @router.post('/register', status_code=201)
 async def register(data: UserRegister, db=Depends(get_db)):
+    """
+    Resolve the current authenticated user from a bearer token.
+
+    Decodes the JWT from the Authorization header and looks up the corresponding user in the
+    database. Both an invalid/expired token and a valid token for a since-deleted user raise
+    the same 401 error, so callers can't distinguish the two cases.
+    """
     result = await db.execute(select(User).where(User.email == data.email))
     existing_user = result.scalar_one_or_none()
 
