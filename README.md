@@ -1,4 +1,4 @@
-#Task API FastAPI
+# Task API FastAPI
 
 A REST API for task management built with FastAPI, async SQLAlchemy 2.0, and PostgreSQL. Includes JWT-based authentication and Docker support.
 
@@ -51,53 +51,53 @@ task-api-fastapi/
 1. Clone repository.
 2. Create and activate virtual environment:
 ```bash
-    python3 -m venv venv
-    source venv/bin/activate
+python3 -m venv venv
+source venv/bin/activate
 ```
 3. Install dependencies:
 ```bash
-    pip install -r requirements.txt
+pip install -r requirements.txt
 ```
 4. Set up environment variables. Create a `.env` file in the project root:
 ```dotenv
-    DATABASE_URL=
-    SECRET_KEY=
-    DEBUG=True
+DATABASE_URL=postgresql+asyncpg://user:password@localhost:5432/taskdb
+SECRET_KEY=
+DEBUG=True
 ```
-    - `DATABASE_URL`: async PostgreSQL connection string (e.g. `postgresql+asyncpg://user:password@localhost:5432/taskdb`)
-    - `SECRET_KEY`: secret used to sign JWT tokens
-    - `DEBUG`: set to `True` to echo SQL statements during development
+- `DATABASE_URL`: async PostgreSQL connection string (e.g. `postgresql+asyncpg://user:password@localhost:5432/taskdb`)
+- `SECRET_KEY`: secret used to sign JWT tokens
+- `DEBUG`: set to `True` to echo SQL statements during development
 5. Start server:
 ```bash
-    uvicorn main:app --reload
+uvicorn main:app --reload
 ```
-    (This is the local development command. The Docker container runs a different startup command - see below.)
+(This is the local development command. The Docker container runs a different startup command - see below.)
 6. Open the interactive API docs at `http://127.0.0.1:8000/docs`.
 
 ## Installation (Docker)
 1. Create a `.env.docker` file. It mirrors `.env` - copy over the same `SECRET_KEY` values so tokens issued locally remain valid inside the container - except `DATABASE_URL` points to the `db` service name instead of `localhost`:
 ```dotenv
-    DATABASE_URL=postgresql+asyncpg://user:password@db:5432/taskdb
-    SECRET_KEY=<same value as .env>
-    DEBUG=True
+DATABASE_URL=postgresql+asyncpg://user:password@db:5432/taskdb
+SECRET_KEY=<same value as .env>
+DEBUG=True
 ```
 2. Build and start both containers (API + PostgreSQL):
 ```bash
-    docker compose up --build
+docker compose up --build
 ```
-    Inside the container, the API starts with `uvicorn main:app --host 0.0.0.0 --port 8000` (no `--reload`), configured in the Dockerfile/docker-compose.yml.
+Inside the container, the API starts with `uvicorn main:app --host 0.0.0.0 --port 8000` (no `--reload`), configured in the Dockerfile/docker-compose.yml.
 3. The API will be available at `http://127.0.0.1:8000/docs`. Tables are created automatically on startup via `init_db()`.
 
 ## Testing
 
 Run the test suite locally:
 ```bash
-    pytest -v
+pytest -v
 ```
 
 Run the test suite inside the docker compose environment:
 ```bash
-    docker compose exec api pytest -v
+docker compose exec api pytest -v
 ```
 
 Tests use `httpx.AsyncClient` with dependency injection overrides (see `tests/conftest.py) so they run against an isolated database rather than the development database.
