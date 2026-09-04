@@ -11,11 +11,10 @@ router = APIRouter(prefix="/auth")
 @router.post('/register', status_code=201)
 async def register(data: UserRegister, db=Depends(get_db)):
     """
-    Resolve the current authenticated user from a bearer token.
+    Register a new user account.
 
-    Decodes the JWT from the Authorization header and looks up the corresponding user in the
-    database. Both an invalid/expired token and a valid token for a since-deleted user raise
-    the same 401 error, so callers can't distinguish the two cases.
+    Creates a user with the given email and bcrypt-hashed password.
+    Raises 409 if the email is already registered.
     """
     result = await db.execute(select(User).where(User.email == data.email))
     existing_user = result.scalar_one_or_none()
@@ -34,6 +33,13 @@ async def register(data: UserRegister, db=Depends(get_db)):
 
 @router.post('/login', response_model=TokenResponse)
 async def login(data: UserLogin, db=Depends(get_db)):
+    """
+    Authenticate a user and issue a JWT access token.
+
+    Verifies the email and password against stored credentials.
+    Raises 401 if the email doesn't exist or the password is incorrect.
+
+    """
     result = await db.execute(select(User).where(User.email == data.email))
     existing_user = result.scalar_one_or_none()
 
@@ -52,6 +58,13 @@ async def login(data: UserLogin, db=Depends(get_db)):
 security = HTTPBearer()
 
 async def get_current_user(credentials=Depends(security), db=Depends(get_db)):
+    """
+    Resolve the current authenticated user from a bearer token.
+
+    Decodes the JWT from the Authorization header and looks up the corresponding user
+    in the database. Both an invalid/expired token and a valid token for a since-deleted user
+    raise the same 401 error, so callers can't distinguish the two cases.
+    """
     token = credentials.credentials
     user_id = decode_access_token(token)
 
