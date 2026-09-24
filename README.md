@@ -100,7 +100,7 @@ Run the test suite inside the docker compose environment:
 docker compose exec api pytest -v
 ```
 
-Tests use `httpx.AsyncClient` with dependency injection overrides (see `tests/conftest.py) so they run against an isolated database rather than the development database.
+Tests use `httpx.AsyncClient` with dependency injection overrides (see `tests/conftest.py`) so they run against an isolated database rather than the development database.
 
 ## Usage
 
