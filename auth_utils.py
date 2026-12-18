@@ -24,6 +24,9 @@ def verify_pwd(plain_pwd: str, hashed: str) -> bool:
     """
     return pwd_context.verify(plain_pwd, hashed)
 
+# Dummy hash is used when the email is not registered
+DUMMY_HASH = hash_pwd("dummy-password-for-timing")
+
 def create_access_token(user_id: int):
     """
     Issue a signed JWT access token for a given user.

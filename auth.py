@@ -3,7 +3,7 @@ from database import get_db
 from sqlalchemy import select
 from models import User
 from schemas import UserRegister, UserLogin, TokenResponse
-from auth_utils import hash_pwd, verify_pwd, create_access_token, decode_access_token
+from auth_utils import hash_pwd, verify_pwd, create_access_token, decode_access_token, DUMMY_HASH
 from fastapi.security import HTTPBearer
 
 router = APIRouter(prefix="/auth")
@@ -43,11 +43,10 @@ async def login(data: UserLogin, db=Depends(get_db)):
     result = await db.execute(select(User).where(User.email == data.email))
     existing_user = result.scalar_one_or_none()
 
-    if existing_user is None:
-        raise HTTPException(status_code=401, detail={'message': 'Invalid email or password'})
+    hashed = existing_user.hashed_password if existing_user else DUMMY_HASH
+    verified_pwd = verify_pwd(data.password, hashed)
 
-    verified_pwd = verify_pwd(data.password, existing_user.hashed_password)
-    if not verified_pwd:
+    if existing_user is None or not verified_pwd:
         raise HTTPException(status_code=401, detail={'message': 'Invalid email or password'})
 
     return {
