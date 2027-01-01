@@ -1,5 +1,6 @@
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
-from sqlalchemy import String, Boolean, ForeignKey
+from sqlalchemy import String, Boolean, ForeignKey, Date
+from datetime import date
 
 
 class Base(DeclarativeBase):
@@ -13,6 +14,7 @@ class Task(Base):
     title: Mapped[str] = mapped_column(String(100), nullable=False)
     description: Mapped[str| None] = mapped_column(String(1000))
     done: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    due_date: Mapped[date | None] = mapped_column(Date)
 
     user: Mapped["User"] = relationship(back_populates="tasks")
 

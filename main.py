@@ -58,6 +58,7 @@ async def update_task(task_id: int, task_data: TaskCreate, current_user = Depend
     existing_task.title = task_data.title
     existing_task.description = task_data.description
     existing_task.done = task_data.done
+    existing_task.due_date = task_data.due_date
     await db.commit()
     await db.refresh(existing_task)
     return existing_task
