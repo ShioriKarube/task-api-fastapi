@@ -1,9 +1,9 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from datetime import date
 
 class TaskCreate(BaseModel):
-    title: str
-    description: str| None
+    title: str = Field(min_length=1, max_length=100)
+    description: str| None = Field(max_length=100)
     done: bool
     due_date: date | None = None
 
