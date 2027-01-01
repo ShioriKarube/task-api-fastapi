@@ -19,6 +19,8 @@ Migrating the same project also surfaced concrete behavioral differences between
 
 ```
 task-api-fastapi/
+├── alembic/
+├── alembic.ini
 ├── main.py
 ├── auth.py
 ├── auth_utils.py
@@ -45,6 +47,7 @@ task-api-fastapi/
 - **Config:** pydantic-settings
 - **Testing:** pytest, pytest-asyncio, httpx.AsyncClient
 - **Containerization:** Docker, Docker Compose
+- **Migrations:** Alembic
 
 ## Installation (Local)
 
@@ -67,12 +70,17 @@ DEBUG=True
 - `DATABASE_URL`: async PostgreSQL connection string (e.g. `postgresql+asyncpg://user:password@localhost:5432/taskdb`)
 - `SECRET_KEY`: secret used to sign JWT tokens
 - `DEBUG`: set to `True` to echo SQL statements during development
-5. Start server:
+5. Apply database migrations:
+```bash
+alembic upgrade head
+```
+If your database already has the `users` and `tasks` tables from an earlier version, run `alembic stamp 9cca5a2a8d18` once before this.
+6. Start server:
 ```bash
 uvicorn main:app --reload
 ```
 (This is the local development command. The Docker container runs a different startup command - see below.)
-6. Open the interactive API docs at `http://127.0.0.1:8000/docs`.
+7. Open the interactive API docs at `http://127.0.0.1:8000/docs`.
 
 ## Installation (Docker)
 1. Create a `.env.docker` file. It mirrors `.env` - copy over the same `SECRET_KEY` values so tokens issued locally remain valid inside the container - except `DATABASE_URL` points to the `db` service name instead of `localhost`:
@@ -86,7 +94,7 @@ DEBUG=True
 docker compose up --build
 ```
 Inside the container, the API starts with `uvicorn main:app --host 0.0.0.0 --port 8000` (no `--reload`), configured in the Dockerfile/docker-compose.yml.
-3. The API will be available at `http://127.0.0.1:8000/docs`. Tables are created automatically on startup via `init_db()`.
+3. The API will be available at `http://127.0.0.1:8000/docs`. Database migrations run automatically (`alembic upgrade head`) before the API starts. For a database volume created by an earlier version, run `docker compose run --rm api alembic stamp 9cca5a2a8d18` once before starting.
 
 ## Testing
 
@@ -161,6 +169,7 @@ RESPONSE
         "title": "Buy groceries",
         "description": null,
         "done": false,
+        "due_date": null,
         "user_id": 1
     }
 ]
@@ -175,7 +184,8 @@ REQUEST
 {
     "title": "Buy groceries",
     "description": null,
-    "done": false
+    "done": false,
+    "due_date": null
 }
 ```
 
@@ -186,6 +196,7 @@ RESPONSE - `201`
     "title": "Buy groceries",
     "description": null,
     "done": false,
+    "due_date": null,
     "user_id": 1
 }
 ```
@@ -201,6 +212,7 @@ RESPONSE
     "title": "Buy groceries",
     "description": null,
     "done": false,
+    "due_date": null,
     "user_id": 1
 }
 ```
@@ -217,7 +229,8 @@ REQUEST
 {
     "title": "Clean the house",
     "description": null,
-    "done": true
+    "done": true,
+    "due_date": null
 }
 ```
 
@@ -228,6 +241,7 @@ RESPONSE
     "title": "Clean the house",
     "description": null,
     "done": true,
+    "due_date": null,
     "user_id": 1
 }
 ```

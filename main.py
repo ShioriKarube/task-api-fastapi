@@ -1,17 +1,11 @@
 from fastapi import FastAPI, HTTPException, Depends
 from schemas import TaskCreate, TaskResponse
-from contextlib import asynccontextmanager
-from database import init_db, get_db
+from database import get_db
 from sqlalchemy import select
 from models import Task
 from auth import router as auth_router, get_current_user
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    await init_db()
-    yield
-
-app = FastAPI(lifespan=lifespan)
+app = FastAPI()
 app.include_router(auth_router)
 
 @app.get('/tasks', response_model=list[TaskResponse])
@@ -58,6 +52,7 @@ async def update_task(task_id: int, task_data: TaskCreate, current_user = Depend
     existing_task.title = task_data.title
     existing_task.description = task_data.description
     existing_task.done = task_data.done
+    existing_task.due_date = task_data.due_date
     await db.commit()
     await db.refresh(existing_task)
     return existing_task
