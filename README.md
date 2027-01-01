@@ -120,7 +120,7 @@ REQUEST
 ```json
 {
     "email": "user@example.com",
-    "password": "securepassword"
+    "password": "securepassword123"
 }
 ```
 
@@ -140,7 +140,7 @@ REQUEST
 ```json
 {
     "email": "user@example.com",
-    "password": "securepassword"
+    "password": "securepassword123"
 }
 ```
 
