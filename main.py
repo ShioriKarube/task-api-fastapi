@@ -1,17 +1,29 @@
-from fastapi import FastAPI, HTTPException, Depends
+from fastapi import FastAPI, HTTPException, Depends, Query
 from schemas import TaskCreate, TaskResponse
 from database import get_db
 from sqlalchemy import select
 from models import Task
 from auth import router as auth_router, get_current_user
+from typing import Annotated
 
 app = FastAPI()
 app.include_router(auth_router)
 
 @app.get('/tasks', response_model=list[TaskResponse])
-async def get_tasks(current_user = Depends(get_current_user), db = Depends(get_db)):
-    """List all tasks belonging to the current user."""
-    result = await db.execute(select(Task).where(Task.user_id == current_user.id))
+async def get_tasks(
+    limit: Annotated[int, Query(ge=1, le=50)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
+    current_user = Depends(get_current_user),
+    db = Depends(get_db),
+):
+    """List the current user's tasks, ordered by id, one page at a time."""
+    result = await db.execute(
+        select(Task)
+        .where(Task.user_id == current_user.id)
+        .order_by(Task.id)
+        .limit(limit)
+        .offset(offset)
+    )
     tasks = result.scalars().all()
     return tasks
 
