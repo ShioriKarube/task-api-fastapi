@@ -63,11 +63,11 @@ pip install -r requirements.txt
 ```
 4. Set up environment variables. Create a `.env` file in the project root:
 ```dotenv
-DATABASE_URL=postgresql+asyncpg://user:password@localhost:5432/taskdb
+DATABASE_URL=postgresql+asyncpg://user:password@localhost:5432/fastapi_tasks
 SECRET_KEY=
 DEBUG=True
 ```
-- `DATABASE_URL`: async PostgreSQL connection string (e.g. `postgresql+asyncpg://user:password@localhost:5432/taskdb`)
+- `DATABASE_URL`: async PostgreSQL connection string (e.g. `postgresql+asyncpg://user:password@localhost:5432/fastapi_tasks`)
 - `SECRET_KEY`: secret used to sign JWT tokens
 - `DEBUG`: set to `True` to echo SQL statements during development
 5. Apply database migrations:
@@ -85,7 +85,7 @@ uvicorn main:app --reload
 ## Installation (Docker)
 1. Create a `.env.docker` file. It mirrors `.env` - copy over the same `SECRET_KEY` values so tokens issued locally remain valid inside the container - except `DATABASE_URL` points to the `db` service name instead of `localhost`:
 ```dotenv
-DATABASE_URL=postgresql+asyncpg://user:password@db:5432/taskdb
+DATABASE_URL=postgresql+asyncpg://user:password@db:5432/fastapi_tasks
 SECRET_KEY=<same value as .env>
 DEBUG=True
 ```
@@ -120,7 +120,7 @@ REQUEST
 ```json
 {
     "email": "user@example.com",
-    "password": "securepassword"
+    "password": "securepassword123"
 }
 ```
 
@@ -131,6 +131,7 @@ RESPONSE - `201`
 
 ERROR RESPONSE
 - `409` Email already registered: `{"detail": "Email exists"}`
+- `422` Password is shorter than 16 characters or too long (more than 72 bytes)
 
 ### Log in
 
@@ -140,7 +141,7 @@ REQUEST
 ```json
 {
     "email": "user@example.com",
-    "password": "securepassword"
+    "password": "securepassword123"
 }
 ```
 
@@ -160,6 +161,10 @@ ERROR RESPONSE
 ### Get all tasks
 
 GET `/tasks`
+
+Query parameters:
+- `limit`: number of tasks to return (1-50, default 20)
+- `offset`: number of tasks to skip (default 0)
 
 RESPONSE
 ```json
