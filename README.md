@@ -131,6 +131,7 @@ RESPONSE - `201`
 
 ERROR RESPONSE
 - `409` Email already registered: `{"detail": "Email exists"}`
+- `422` Password is shorter than 16 characters or too long (more than 72 bytes)
 
 ### Log in
 
@@ -160,6 +161,10 @@ ERROR RESPONSE
 ### Get all tasks
 
 GET `/tasks`
+
+Query parameters:
+- `limit`: number of tasks to return (1-50, default 20)
+- `offset`: number of tasks to skip (default 0)
 
 RESPONSE
 ```json
