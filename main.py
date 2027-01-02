@@ -1,10 +1,10 @@
+from typing import Annotated
 from fastapi import FastAPI, HTTPException, Depends, Query
 from schemas import TaskCreate, TaskResponse
 from database import get_db
 from sqlalchemy import select
 from models import Task
 from auth import router as auth_router, get_current_user
-from typing import Annotated
 
 app = FastAPI()
 app.include_router(auth_router)
